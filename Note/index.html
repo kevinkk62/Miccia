@@ -111,22 +111,6 @@
       background-color: #1c73bf;
     }
 
-    .tool-btn.has-sub::after {
-      content: "";
-      position: absolute;
-      right: 4px;
-      bottom: 4px;
-      width: 0;
-      height: 0;
-      border-style: solid;
-      border-width: 0 0 6px 6px;
-      border-color: transparent transparent #8a94a0 transparent;
-    }
-
-    .tool-btn.active.has-sub::after {
-      border-color: transparent transparent #ffffff transparent;
-    }
-
     .tool-btn svg {
       width: 24px;
       height: 24px;
@@ -508,23 +492,32 @@
       canvas.addEventListener("pointerup", stopDrawing);
       canvas.addEventListener("pointercancel", stopDrawing);
 
-      // Gestione tocchi e click sui bottoni delle barre
+      // Gestione click: primo click sulla barra = fullscreen,
+      // secondo click sulla barra = avvio dell'audio.
+      let toolbarClickCount = 0;
+
       document.addEventListener("click", function (e) {
         const btn = e.target.closest(".tool-btn");
+
         if (btn) {
           btn.classList.add("pressed");
           setTimeout(() => btn.classList.remove("pressed"), 140);
+
+          toolbarClickCount += 1;
+
+          if (toolbarClickCount === 1) {
+            firstScreenTapDone = true;
+            enterFullscreen();
+          } else if (toolbarClickCount === 2) {
+            startLoopAudio();
+          }
+
+          return;
         }
 
         if (!firstScreenTapDone) {
           firstScreenTapDone = true;
           enterFullscreen();
-          return;
-        }
-
-        if (btn) {
-          enterFullscreen();
-          startLoopAudio();
         }
       });
     })();
