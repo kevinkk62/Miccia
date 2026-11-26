@@ -22,27 +22,25 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #25322e;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #003326;
+      font-family: Arial, Helvetica, sans-serif;
     }
 
-    /* Sfondo lavagna ardesia verde scuro opaco */
     .board {
       position: relative;
       width: 100vw;
       height: 100vh;
       height: 100dvh;
-      background:
-        radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.035) 0%, rgba(0, 0, 0, 0.16) 100%),
-        #25322e;
       overflow: hidden;
       touch-action: none;
+      background:
+        radial-gradient(ellipse at 52% 45%, rgba(12, 75, 57, .30) 0%, rgba(0, 25, 19, .12) 72%, rgba(0, 17, 13, .24) 100%),
+        #003326;
     }
 
     #draw-canvas {
       position: absolute;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       z-index: 1;
@@ -50,17 +48,16 @@
       cursor: crosshair;
     }
 
-    /* Contenitore delle tre barre flottanti inferiori */
+    /* Barra Samsung: posizione e proporzioni della foto di riferimento */
     .dock-container {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      left: 4.5%;
+      bottom: max(8px, env(safe-area-inset-bottom, 8px));
+      width: 91%;
       display: flex;
-      align-items: center;
+      align-items: stretch;
       justify-content: space-between;
-      padding: 0 22px;
-      gap: 14px;
+      gap: 0;
       z-index: 10;
       pointer-events: none;
     }
@@ -68,126 +65,139 @@
     .toolbar {
       display: flex;
       align-items: stretch;
-      height: 68px;
-      background: rgba(250, 251, 252, 0.97);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      border-radius: 3px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34), 0 1px 3px rgba(0, 0, 0, 0.22);
+      height: 52px;
+      flex: 0 0 auto;
+      background: #f7f1e9;
+      border: 1px solid #e8dfd6;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .17);
       overflow: hidden;
       pointer-events: auto;
     }
 
+    /* Le tre barre mantengono le proporzioni della Samsung mostrata */
+    .dock-container > .toolbar:nth-child(1) { width: 17.7%; }
+    .dock-container > .toolbar:nth-child(2) { width: 49.2%; }
+    .dock-container > .toolbar:nth-child(3) { width: 18%; }
+
     .tool-btn {
       position: relative;
       display: flex;
+      flex: 1 1 0;
+      min-width: 0;
+      height: 100%;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 66px;
-      height: 100%;
-      border: none;
+      gap: 3px;
+      padding: 3px 1px 2px;
+      border: 0;
+      border-radius: 0;
       background: transparent;
-      color: #555e68;
+      color: #a49b91;
       cursor: pointer;
-      gap: 4px;
-      padding: 6px 2px 5px;
-      transition: background-color 0.08s ease, transform 0.06s ease;
+      transition: background-color .08s ease, transform .06s ease;
     }
 
     .tool-btn:active,
     .tool-btn.pressed {
-      background-color: rgba(35, 132, 216, 0.14);
-      transform: scale(0.96);
+      background: rgba(15, 166, 218, .13);
+      transform: scale(.97);
     }
 
-    /* Tasto attivo (Scrivi) */
     .tool-btn.active {
-      background-color: #2384d8;
-      color: #ffffff;
+      background: #08a9df;
+      color: #fff;
     }
 
     .tool-btn.active:active,
     .tool-btn.active.pressed {
-      background-color: #1c73bf;
+      background: #0796c8;
+    }
+
+    /* Niente triangoli/indicatori negli angoli dei pulsanti */
+    .tool-btn.has-sub::after {
+      content: none !important;
+      display: none !important;
     }
 
     .tool-btn svg {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
     }
 
     .tool-label {
-      font-size: 10.5px;
-      font-weight: 500;
-      line-height: 1.1;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
       color: inherit;
+      font-size: 9px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -.015em;
+      white-space: nowrap;
     }
 
     .page-indicator {
       display: flex;
+      flex: 1 1 0;
+      min-width: 0;
+      height: 100%;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 68px;
-      height: 100%;
-      gap: 4px;
-      padding: 6px 4px 5px;
-      color: #555e68;
+      gap: 3px;
+      padding: 3px 1px 2px;
+      color: #a49b91;
     }
 
     .page-pill {
       display: flex;
       align-items: center;
       justify-content: center;
-      min-width: 44px;
-      height: 24px;
-      padding: 0 8px;
+      min-width: 35px;
+      height: 17px;
+      padding: 0 6px;
+      border: 1px solid #e3dcd4;
       border-radius: 4px;
-      background-color: #e8ecf1;
-      border: 1px solid #d5dce4;
-      color: #49525c;
-      font-size: 11px;
+      background: #f0eae3;
+      color: #a39a91;
+      font-size: 9px;
       font-weight: 600;
-    }
-
-    @media (max-width: 1280px) {
-      .dock-container {
-        padding: 0 10px;
-        gap: 8px;
-      }
-      .toolbar {
-        height: 60px;
-      }
-      .tool-btn {
-        width: clamp(38px, 4.7vw, 62px);
-      }
-      .page-indicator {
-        width: clamp(42px, 5vw, 64px);
-      }
-      .tool-btn svg {
-        width: 20px;
-        height: 20px;
-      }
-      .tool-label {
-        font-size: 9.5px;
-      }
     }
 
     @media (max-width: 860px) {
       .dock-container {
+        left: 8px;
+        width: calc(100% - 16px);
+        bottom: max(8px, env(safe-area-inset-bottom, 8px));
         overflow-x: auto;
         justify-content: flex-start;
-        padding: 0 8px;
+        gap: 8px;
+        scrollbar-width: none;
       }
+
+      .dock-container::-webkit-scrollbar { display: none; }
+
       .toolbar {
-        flex-shrink: 0;
+        height: 52px;
+        flex: 0 0 auto;
       }
-      .tool-btn {
-        width: 48px;
+
+      .dock-container > .toolbar:nth-child(1) { width: 192px; }
+      .dock-container > .toolbar:nth-child(2) { width: 576px; }
+      .dock-container > .toolbar:nth-child(3) { width: 192px; }
+
+      .tool-btn svg {
+        width: 20px;
+        height: 20px;
       }
+
+      .tool-label { font-size: 9px; }
+    }
+
+    @media (max-height: 520px) {
+      .toolbar { height: 46px; }
+      .tool-btn svg { width: 17px; height: 17px; }
+      .tool-label { font-size: 8px; }
     }
   </style>
 </head>
