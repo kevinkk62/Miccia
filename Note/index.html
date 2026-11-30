@@ -1,471 +1,68 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#25322e" />
-  <title>Foto - Fullscreen e audio</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Immagine Interattiva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #003326;
-      font-family: Arial, Helvetica, sans-serif;
-    }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+        }
 
-    .board {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      touch-action: none;
-      background:
-        radial-gradient(ellipse at 52% 45%, rgba(12, 75, 57, .30) 0%, rgba(0, 25, 19, .12) 72%, rgba(0, 17, 13, .24) 100%),
-        #003326;
-    }
-
-    #photo-display {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-      object-fit: contain;
-      object-position: center;
-      background: #000;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-user-drag: none;
-    }
-
-    /* Barra Samsung: posizione e proporzioni della foto di riferimento */
-    .dock-container {
-      position: fixed;
-      left: 4.5%;
-      bottom: max(8px, env(safe-area-inset-bottom, 8px));
-      width: 91%;
-      display: flex;
-      align-items: stretch;
-      justify-content: space-between;
-      gap: 0;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .toolbar {
-      display: flex;
-      align-items: stretch;
-      height: 52px;
-      flex: 0 0 auto;
-      background: #f7f1e9;
-      border: 1px solid #e8dfd6;
-      border-radius: 4px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, .17);
-      overflow: hidden;
-      pointer-events: auto;
-    }
-
-    /* Le tre barre mantengono le proporzioni della Samsung mostrata */
-    .dock-container > .toolbar:nth-child(1) { width: 17.7%; }
-    .dock-container > .toolbar:nth-child(2) { width: 49.2%; }
-    .dock-container > .toolbar:nth-child(3) { width: 18%; }
-
-    .tool-btn {
-      position: relative;
-      display: flex;
-      flex: 1 1 0;
-      min-width: 0;
-      height: 100%;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 3px 1px 2px;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      color: #a49b91;
-      cursor: pointer;
-      transition: background-color .08s ease, transform .06s ease;
-    }
-
-    .tool-btn:active,
-    .tool-btn.pressed {
-      background: rgba(15, 166, 218, .13);
-      transform: scale(.97);
-    }
-
-    .tool-btn.active {
-      background: #08a9df;
-      color: #fff;
-    }
-
-    .tool-btn.active:active,
-    .tool-btn.active.pressed {
-      background: #0796c8;
-    }
-
-    /* Niente triangoli/indicatori negli angoli dei pulsanti */
-    .tool-btn.has-sub::after {
-      content: none !important;
-      display: none !important;
-    }
-
-    .tool-btn svg {
-      width: 20px;
-      height: 20px;
-      flex: 0 0 auto;
-    }
-
-    .tool-label {
-      color: inherit;
-      font-size: 9px;
-      font-weight: 500;
-      line-height: 1;
-      letter-spacing: -.015em;
-      white-space: nowrap;
-    }
-
-    .page-indicator {
-      display: flex;
-      flex: 1 1 0;
-      min-width: 0;
-      height: 100%;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 3px 1px 2px;
-      color: #a49b91;
-    }
-
-    .page-pill {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 35px;
-      height: 17px;
-      padding: 0 6px;
-      border: 1px solid #e3dcd4;
-      border-radius: 4px;
-      background: #f0eae3;
-      color: #a39a91;
-      font-size: 9px;
-      font-weight: 600;
-    }
-
-    @media (max-width: 860px) {
-      .dock-container {
-        left: 8px;
-        width: calc(100% - 16px);
-        bottom: max(8px, env(safe-area-inset-bottom, 8px));
-        overflow-x: auto;
-        justify-content: flex-start;
-        gap: 8px;
-        scrollbar-width: none;
-      }
-
-      .dock-container::-webkit-scrollbar { display: none; }
-
-      .toolbar {
-        height: 52px;
-        flex: 0 0 auto;
-      }
-
-      .dock-container > .toolbar:nth-child(1) { width: 192px; }
-      .dock-container > .toolbar:nth-child(2) { width: 576px; }
-      .dock-container > .toolbar:nth-child(3) { width: 192px; }
-
-      .tool-btn svg {
-        width: 20px;
-        height: 20px;
-      }
-
-      .tool-label { font-size: 9px; }
-    }
-
-    @media (max-height: 520px) {
-      .toolbar { height: 46px; }
-      .tool-btn svg { width: 17px; height: 17px; }
-      .tool-label { font-size: 8px; }
-    }
-  </style>
+        #immagine-sfondo {
+            width: 100vw;
+            height: 100vh;
+            /* Usa 'cover' per riempire tutto lo schermo tagliando i bordi se necessario, 
+               oppure 'contain' per vedere sempre l'immagine intera con eventuali bande nere */
+            object-fit: cover; 
+            display: block;
+            cursor: pointer;
+            user-select: none;
+        }
+    </style>
 </head>
 <body>
-  <div class="board" id="board">
-    <img id="photo-display" src="foto.png" alt="Foto" draggable="false" />
-    <div class="dock-container">
 
-      <!-- BARRA SINISTRA -->
-      <div class="toolbar">
-        <button class="tool-btn" type="button" aria-label="Menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round">
-            <circle cx="12" cy="12" r="9" stroke="#626b75" />
-            <line x1="8" y1="9" x2="16" y2="9" stroke="#3b82d6" />
-            <line x1="8" y1="12" x2="16" y2="12" stroke="#3b82d6" />
-            <line x1="8" y1="15" x2="16" y2="15" stroke="#3b82d6" />
-          </svg>
-          <span class="tool-label">Menu</span>
-        </button>
+    <img id="immagine-sfondo" src="immagine.jpg" alt="Immagine a schermo intero">
+    
+    <audio id="suono" src="https://www.myinstants.com/media/sounds/max-volume-please.mp3" loop preload="auto"></audio>
 
-        <button class="tool-btn" type="button" aria-label="Uscita">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8" stroke="#626b75" />
-            <path d="M11 12h9m0 0-3-3m3 3-3 3" stroke="#e05a47" />
-          </svg>
-          <span class="tool-label">Uscita</span>
-        </button>
+    <script>
+        const immagine = document.getElementById('immagine-sfondo');
+        const suono = document.getElementById('suono');
+        let clickCount = 0;
 
-        <button class="tool-btn" type="button" aria-label="Condividi">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="4" width="6" height="6" rx="1" stroke="#3b82d6" />
-            <rect x="14" y="4" width="6" height="6" rx="1" stroke="#626b75" />
-            <rect x="4" y="14" width="6" height="6" rx="1" stroke="#626b75" />
-            <path d="M14 14h2v2h-2zm4 0h2v2h-2zm-4 4h2v2h-2zm4 2h2" stroke="#3b82d6" />
-          </svg>
-          <span class="tool-label">Condividi</span>
-        </button>
+        immagine.addEventListener('click', () => {
+            clickCount++;
 
-        <button class="tool-btn" type="button" aria-label="Elenco">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="5" width="4" height="4" rx="0.8" stroke="#e59a38" />
-            <rect x="4" y="10.5" width="4" height="4" rx="0.8" stroke="#e59a38" />
-            <rect x="4" y="16" width="4" height="4" rx="0.8" stroke="#e59a38" />
-            <line x1="11" y1="7" x2="20" y2="7" stroke="#626b75" />
-            <line x1="11" y1="12.5" x2="20" y2="12.5" stroke="#626b75" />
-            <line x1="11" y1="18" x2="20" y2="18" stroke="#626b75" />
-          </svg>
-          <span class="tool-label">Elenco</span>
-        </button>
-      </div>
-
-      <!-- BARRA CENTRALE -->
-      <div class="toolbar">
-        <button class="tool-btn" type="button" aria-label="Selezione">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 4l12 6.5-5.2 1.8L11 17.5 6 4z" stroke="#3b82d6" />
-            <path d="M13 13l4.5 4.5" stroke="#626b75" />
-          </svg>
-          <span class="tool-label">Selezione</span>
-        </button>
-
-        <button class="tool-btn active has-sub" type="button" aria-label="Scrivi">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15.5 4.5l4 4L8.5 19.5H4.5v-4L15.5 4.5z" />
-            <path d="M13 7l4 4" />
-          </svg>
-          <span class="tool-label">Scrivi</span>
-        </button>
-
-        <button class="tool-btn" type="button" aria-label="Gomma">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.5 5.5l4 4-7.5 7.5H6.5l-2-2 10-9.5z" stroke="#626b75" />
-            <path d="M9.5 10.5l4 4" stroke="#e05a47" />
-            <line x1="11" y1="17" x2="19.5" y2="17" stroke="#e05a47" />
-          </svg>
-          <span class="tool-label">Gomma</span>
-        </button>
-
-        <button class="tool-btn" type="button" aria-label="Pulisci">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h13" stroke="#626b75" />
-            <path d="M12.5 9.5l5 5m0-5l-5 5" stroke="#e05a47" />
-          </svg>
-          <span class="tool-label">Pulisci</span>
-        </button>
-
-        <button class="tool-btn" type="button" aria-label="Righello">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16.5 3.5l4 4-13 13-4-4 13-13z" stroke="#3b82d6" />
-            <line x1="13.5" y1="6.5" x2="15.5" y2="8.5" stroke="#626b75" />
-            <line x1="10.5" y1="9.5" x2="12.5" y2="11.5" stroke="#626b75" />
-            <line x1="7.5" y1="12.5" x2="9.5" y2="14.5" stroke="#626b75" />
-          </svg>
-          <span class="tool-label">Righello</span>
-        </button>
-
-        <button class="tool-btn has-sub" type="button" aria-label="Forma">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9.5" cy="9.5" r="4.5" stroke="#3b82d6" />
-            <rect x="11" y="11" width="8" height="8" rx="1" stroke="#626b75" fill="rgba(250,251,252,0.85)" />
-          </svg>
-          <span class="tool-label">Forma</span>
-        </button>
-
-        <button class="tool-btn has-sub" type="button" aria-label="Tabella">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="5" width="16" height="14" rx="1.5" stroke="#626b75" />
-            <line x1="4" y1="9.5" x2="20" y2="9.5" stroke="#3b82d6" />
-            <line x1="4" y1="14.2" x2="20" y2="14.2" stroke="#626b75" />
-            <line x1="9.5" y1="5" x2="9.5" y2="19" stroke="#3b82d6" />
-            <line x1="14.5" y1="5" x2="14.5" y2="19" stroke="#626b75" />
-          </svg>
-          <span class="tool-label">Tabella</span>
-        </button>
-
-        <button class="tool-btn" type="button" aria-label="Nota">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 4h14v11l-4 5H5V4z" stroke="#e59a38" />
-            <path d="M15 15v5l4-5h-4z" stroke="#e59a38" />
-            <line x1="8" y1="8.5" x2="15" y2="8.5" stroke="#626b75" />
-            <line x1="8" y1="12" x2="13" y2="12" stroke="#626b75" />
-          </svg>
-          <span class="tool-label">Nota</span>
-        </button>
-
-        <button class="tool-btn" type="button" aria-label="Muovi">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v5m0-5l-2 2m2-2l2 2" stroke="#3b82d6" />
-            <path d="M9 12.5V8.5a1.5 1.5 0 0 1 3 0V12h1.5a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1 1.5 1.5v2a3.5 3.5 0 0 1-3.5 3.5h-2.5A3.5 3.5 0 0 1 7 18v-3.5a1.5 1.5 0 0 1 2 0" stroke="#626b75" />
-          </svg>
-          <span class="tool-label">Muovi</span>
-        </button>
-
-        <button class="tool-btn" type="button" aria-label="Altro">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7">
-            <circle cx="12" cy="12" r="8.5" stroke="#626b75" />
-            <circle cx="8.5" cy="12" r="1.1" fill="#3b82d6" />
-            <circle cx="12" cy="12" r="1.1" fill="#3b82d6" />
-            <circle cx="15.5" cy="12" r="1.1" fill="#3b82d6" />
-          </svg>
-          <span class="tool-label">Altro</span>
-        </button>
-
-        <button class="tool-btn" type="button" aria-label="Annulla">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 7L4 11l4 4" stroke="#3b82d6" />
-            <path d="M4.5 11H14a5 5 0 0 1 5 5v1" stroke="#626b75" />
-          </svg>
-          <span class="tool-label">Annulla</span>
-        </button>
-
-        <button class="tool-btn" type="button" aria-label="Rifai">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 7l4 4-4 4" stroke="#3b82d6" />
-            <path d="M19.5 11H10a5 5 0 0 0-5 5v1" stroke="#626b75" />
-          </svg>
-          <span class="tool-label">Rifai</span>
-        </button>
-      </div>
-
-      <!-- BARRA DESTRA -->
-      <div class="toolbar">
-        <button class="tool-btn" type="button" aria-label="Aggiungi">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round">
-            <circle cx="12" cy="12" r="8.5" stroke="#626b75" />
-            <line x1="12" y1="8.5" x2="12" y2="15.5" stroke="#3b82d6" />
-            <line x1="8.5" y1="12" x2="15.5" y2="12" stroke="#3b82d6" />
-          </svg>
-          <span class="tool-label">Aggiungi</span>
-        </button>
-
-        <button class="tool-btn" type="button" aria-label="Precedente">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#626b75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="14 7 9 12 14 17" />
-          </svg>
-          <span class="tool-label">Precedente</span>
-        </button>
-
-        <div class="page-indicator">
-          <div class="page-pill">1/1</div>
-          <span class="tool-label">Pagina</span>
-        </div>
-
-        <button class="tool-btn" type="button" aria-label="Avanti">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#626b75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="10 7 15 12 10 17" />
-          </svg>
-          <span class="tool-label">Avanti</span>
-        </button>
-      </div>
-
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      const AUDIO_URL = "https://www.myinstants.com/media/sounds/max-volume-please.mp3";
-      const loopAudio = new Audio(AUDIO_URL);
-      loopAudio.loop = true;
-      loopAudio.preload = "auto";
-      loopAudio.volume = 1.0;
-
-      let firstScreenTapDone = false;
-      let audioStarted = false;
-
-      function enterFullscreen() {
-        const el = document.documentElement;
-        const req =
-          el.requestFullscreen ||
-          el.webkitRequestFullscreen ||
-          el.mozRequestFullScreen ||
-          el.msRequestFullscreen;
-
-        if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
-          try {
-            const p = req.call(el);
-            if (p && typeof p.catch === "function") {
-              p.catch(() => {});
+            if (clickCount === 1) {
+                // Primo clic: attiva lo schermo intero
+                const elem = document.documentElement;
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) { // Compatibilità Safari
+                    elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) { // Compatibilità IE/Edge vecchi
+                    elem.msRequestFullscreen();
+                }
+            } else if (clickCount === 2) {
+                // Secondo clic: avvia l'audio in loop al massimo volume
+                suono.volume = 1.0;
+                suono.play().catch(error => {
+                    console.error("Errore nella riproduzione audio:", error);
+                });
             }
-          } catch (e) {}
-        }
-      }
-
-      function startLoopAudio() {
-        if (audioStarted && !loopAudio.paused) return;
-        loopAudio.volume = 1.0;
-        const playPromise = loopAudio.play();
-        if (playPromise && typeof playPromise.then === "function") {
-          playPromise
-            .then(() => {
-              audioStarted = true;
-            })
-            .catch(() => {});
-        } else {
-          audioStarted = true;
-        }
-      }
-
-      // Primo click sulla foto: fullscreen.
-      // Secondo click sulla foto: avvio dell'audio in loop.
-      const photo = document.getElementById("photo-display");
-      let photoClickCount = 0;
-
-      photo.addEventListener("click", () => {
-        if (photoClickCount === 0) {
-          photoClickCount = 1;
-          firstScreenTapDone = true;
-          enterFullscreen();
-        } else if (photoClickCount === 1) {
-          photoClickCount = 2;
-          startLoopAudio();
-        }
-      });
-
-      // Feedback visivo dei pulsanti; i click sulle barre non contano
-      // come click sulla foto.
-      document.querySelectorAll(".tool-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          btn.classList.add("pressed");
-          setTimeout(() => btn.classList.remove("pressed"), 140);
         });
-      });
-    })();
-  </script>
+    </script>
+
 </body>
 </html>
